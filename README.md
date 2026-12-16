@@ -66,6 +66,7 @@
 
 <img width="388" height="502" alt="image" src="https://github.com/user-attachments/assets/8a09fd73-2b65-4764-9e51-5489f2883cd0" />
 
++ папка билд
 
 
 
