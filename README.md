@@ -62,3 +62,100 @@
 ---
 
 ## Структура проекта
+
+
+
+vsasoiu/
+├── rtl/ # Исходники процессора (Verilog)
+│ ├── alu.v # АЛУ + LFSR для RAND_GEN
+│ ├── control_unit.v
+│ ├── memory.v # ROM + RAM
+│ ├── mmio.v
+│ ├── pc_reg.v
+│ ├── reg_file.v
+│ └── soc_top.v # Топ-уровень SoC
+├── asm/ # Программы на ассемблере + ассемблер
+│ ├── assembler.py
+│ ├── isa.py
+│ ├── shift.asm # Оценка 3: циклический сдвиг
+│ ├── shift_data.bin # Исходные данные для shift
+│ ├── reaction.asm # Оценка 4: Reaction Timer
+│ ├── snake.asm # Оценка 5: Змейка
+│ ├── test.asm # Smoke-тест ISA
+│ └── bcd_counter.asm
+├── tb/ # Тестбенчи (Verilog)
+│ ├── tb_shift.v
+│ ├── tb_reaction.v
+│ ├── tb_game.v
+│ ├── tb_test.v
+│ └── tb_bcd.v
+├── build/ # Артефакты сборки (hex, vvp, vcd) — в .gitignore
+└── README.md
+
+
+
+
+
+---
+
+## Установка
+
+### Обязательное
+
+- **Icarus Verilog** (`iverilog`, `vvp`) — https://bleyer.org/icarus/
+- **Python 3.8+** — для ассемблера
+
+Проверка:
+
+iverilog -V
+python --version
+
+
+Для графического режима змейки (оценка 5)
+pip install cocotb pygame
+
+
+
+### Оценка 3 — Алгоритм №20: циклический сдвиг массива
+
+Сдвигает массив `[1,2,3,4,5]` на K=2 позиции вправо → `[4,5,1,2,3]`.
+Исходные данные загружаются через `$readmemb` из `asm/shift_data.bin`.
+
+
+python asm\assembler.py asm\shift.asm build\shift.hex
+iverilog -o build\sim_shift.vvp -s tb_shift rtl\alu.v rtl\control_unit.v rtl\memory.v rtl\mmio.v rtl\pc_reg.v rtl\reg_file.v rtl\soc_top.v tb\tb_shift.v
+vvp build\sim_shift.vvp
+
+
+--- RESULT OF A CYCLIC SHIFT ---
+Original array: 1 2 3 4 5, shift by K=2 to the right
+RAM[0..4] = 4 5 1 2 3
+PASS (got 4 5 1 2 3)
+
+
+
+Оценка 4 — Утилита №19: Reaction Timer
+Программа ждёт случайное время, зажигает LED, считает циклы до нажатия w.
+python asm\assembler.py asm\reaction.asm build\reaction.hex
+iverilog -o build\sim_reaction.vvp -s tb_reaction rtl\alu.v rtl\control_unit.v rtl\memory.v rtl\mmio.v rtl\pc_reg.v rtl\reg_file.v rtl\soc_top.v tb\tb_reaction.v
+vvp build\sim_reaction.vvp
+
+--- RESULT REACTION TIMER ---
+LED (RAM[0x00]) = 0x20 (off)
+Reaction time: RAM[0x01] = 238, RAM[0x02] = 0
+PASS (the reaction time counter was triggered)
+
+Оценка 5 — Игра №2: Snake + Hardware Acceleration
+Консольный режим (без cocotb)
+python asm\assembler.py asm\snake.asm build\snake.hex
+iverilog -o build\sim_game.vvp -s tb_game rtl\alu.v rtl\control_unit.v rtl\memory.v rtl\mmio.v rtl\pc_reg.v rtl\reg_file.v rtl\soc_top.v tb\tb_game.v
+vvp build\sim_game.vvp
+
+
+Управление: w/a/s/d + Enter на каждый тик, q — выход.
+Графический режим (cocotb + pygame)
+python run_gui.py
+
+
+Управление: w/a/s/d или стрелки, q/Esc — выход.
+Hardware Acceleration: кастомная инструкция RAND_GEN (OpCode 0x11) — аппаратный LFSR-генератор псевдослучайных чисел в alu.v. Используется для размещения яблока за 1 такт.
