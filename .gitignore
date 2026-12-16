@@ -1,0 +1,18 @@
+# Бинарники и временные файлы сборки
+build/
+*.o
+*.vpi
+*.sft
+*.vvp
+*.vcd
+sim_bcd
+sim_test
+sim_game_vpi
+
+# Python
+__pycache__/
+*.pyc
+
+# Системный мусор
+.DS_Store
+Thumbs.db
