@@ -64,33 +64,7 @@
 ## Структура проекта
 
 
-
-vsasoiu/
-├── rtl/ # Исходники процессора (Verilog)
-│ ├── alu.v # АЛУ + LFSR для RAND_GEN
-│ ├── control_unit.v
-│ ├── memory.v # ROM + RAM
-│ ├── mmio.v
-│ ├── pc_reg.v
-│ ├── reg_file.v
-│ └── soc_top.v # Топ-уровень SoC
-├── asm/ # Программы на ассемблере + ассемблер
-│ ├── assembler.py
-│ ├── isa.py
-│ ├── shift.asm # Оценка 3: циклический сдвиг
-│ ├── shift_data.bin # Исходные данные для shift
-│ ├── reaction.asm # Оценка 4: Reaction Timer
-│ ├── snake.asm # Оценка 5: Змейка
-│ ├── test.asm # Smoke-тест ISA
-│ └── bcd_counter.asm
-├── tb/ # Тестбенчи (Verilog)
-│ ├── tb_shift.v
-│ ├── tb_reaction.v
-│ ├── tb_game.v
-│ ├── tb_test.v
-│ └── tb_bcd.v
-├── build/ # Артефакты сборки (hex, vvp, vcd) — в .gitignore
-└── README.md
+<img width="388" height="502" alt="image" src="https://github.com/user-attachments/assets/8a09fd73-2b65-4764-9e51-5489f2883cd0" />
 
 
 
