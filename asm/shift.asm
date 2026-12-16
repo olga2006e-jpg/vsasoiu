@@ -1,24 +1,10 @@
 ; Cyclic right shift of array by K positions (task 20)
-; Source array and K are loaded into RAM first, then shifted by loops
+; Source data preloaded into RAM by $readmemb in tb_shift.v:
+;   RAM[0x00..0x04] = [1,2,3,4,5], RAM[0x0F] = K = 2
+; Answer is written back into the same RAM[0x00..0x04]
 
 start:
-    ; --- init source array [1,2,3,4,5] into RAM[0..4] ---
-    LDI   R1, 1
-    STORE R1, 0x00
-    LDI   R1, 2
-    STORE R1, 0x01
-    LDI   R1, 3
-    STORE R1, 0x02
-    LDI   R1, 4
-    STORE R1, 0x03
-    LDI   R1, 5
-    STORE R1, 0x04
-    ; --- init K = 2 ---
-    LDI   R1, 2
-    STORE R1, 0x0F
-
-    ; --- load K and run the shift ---
-    LOAD  R1, 0x0F        ; R1 = K
+    LOAD  R1, 0x0F        ; R1 = K (from RAM)
     LDI   R7, 0x04        ; R7 = last index (N-1)
     LDI   R4, 1           ; R4 = const 1
 

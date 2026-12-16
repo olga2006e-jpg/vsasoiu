@@ -17,8 +17,17 @@ module tb_shift;
     initial begin clk = 0; forever #5 clk = ~clk; end
 
     initial begin
-        rst = 1; #50; rst = 0;
-        #5000;
+        $dumpfile("build/shift.vcd");
+        $dumpvars(0, tb_shift);
+
+        rst = 1;
+        #1;
+        $readmemb("build/shift_data.bin", u_soc.u_mem.ram);
+        
+        #49;
+        rst = 0;
+        #1000;  // УМЕНЬШЕНО с 5000 до 1000 (100 тактов достаточно)
+
         $display("\n--- RESULT OF A CYCLIC SHIFT ---");
         $display("Original array: 1 2 3 4 5, shift by K=2 to the right");
         $display("RAM[0..4] = %0d %0d %0d %0d %0d",
