@@ -116,3 +116,12 @@ vvp build\sim_game.vvp
 
 Раньше ввод шёл через VPI-модуль `vpi/kb_input.c` (termios — только Linux и macOS).
 Он удалён: ввод через stdin работает и на Windows, и без компилятора C.
+
+
+## Часть 3 (оценка 3) — Алгоритм №20: циклический сдвиг массива
+
+python asm\assembler.py asm\shift.asm build\shift.hex
+iverilog -o build\sim_shift.vvp -s tb_shift rtl\alu.v rtl\control_unit.v rtl\memory.v rtl\mmio.v rtl\pc_reg.v rtl\reg_file.v rtl\soc_top.v tb\tb_shift.v
+vvp build\sim_shift.vvp
+
+Ожидаемо: RAM[0..4] = 4 5 1 2 3 и PASS ✅ (данные [1,2,3,4,5], K=2 загружаются через $readmemb).
