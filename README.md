@@ -162,3 +162,40 @@ vvp build\sim_reaction.vvp
 змейка запуск на 5:
 
 python run_gui.py
+
+
+
+
+   ### Специфическая фича ассемблера: арифметические выражения
+   
+   Ассемблер вычисляет выражения в immediate-полях на этапе сборки:
+   
+   ```asm
+   LDI R1, 3*4+3       ; = 15
+   LDI R2, (2+3)*3     ; = 15
+   STORE R1, 0x0F+1    ; адрес как выражение
+
+   Демонстрация: asm/expressions_demo.asm + tb/tb_expressions.v.
+
+
+   запуск:
+   python asm\assembler.py asm\expressions_demo.asm build\expressions_demo.hex
+   
+   iverilog -o build\sim_expressions.vvp -s tb_expressions rtl\alu.v rtl\control_unit.v rtl\memory.v rtl\mmio.v rtl\pc_reg.v rtl\reg_file.v rtl\soc_top.v tb\tb_expressions.v
+   
+   vvp build\sim_expressions.vvp
+
+   Что делает фича
+   Коротко: ассемблер теперь сам считает арифметику в операндах, вместо того чтобы требовать готовое число.
+   Было:
+   LDI R1, 15        ; нужно вручную посчитать и вписать
+   Стало:
+   LDI R1, 3*4+3     ; ассемблер сам вычислит 15 при сборке
+
+   Не нужно вручную пересчитывать константы и адреса при изменении структуры данных
+   Можно писать STORE R1, BASE+4 вместо STORE R1, 0x13
+   Код читается понятнее, меньше ошибок при правках
+
+   Где работает: в immediate-полях команд I-формата (LDI, LOAD, STORE, SHL, SHR, JMP).
+   Как реализовано: в функции parse_val вместо int(tok, 0) стоит eval() с регуляркой-фильтром, 
+   который пропускает только цифры, hex-символы и операторы + - * / ( ).

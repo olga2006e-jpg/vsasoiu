@@ -18,11 +18,28 @@ def parse_reg(tok):
         raise ValueError(f"Ожидался регистр, получено: {tok}")
     return int(m.group(1))
 
+# def parse_val(tok, labels):
+#     tok = tok.strip()
+#     if tok in labels:
+#         return labels[tok]
+#     return int(tok, 0) & 0xFF
+
+
 def parse_val(tok, labels):
     tok = tok.strip()
     if tok in labels:
         return labels[tok]
-    return int(tok, 0) & 0xFF
+    # Поддержка арифметических выражений: 3*4+1, 0x0F+5, BASE+4 и т.д.
+    try:
+        # Заменяем ^ на ** для Python (битовый XOR не нужен в константах)
+        expr = tok.replace('^', '**')
+        # Разрешаем только цифры, операторы, 0x-префикс и пробелы
+        if not re.fullmatch(r'[0-9a-fA-FxX+\-*/().\s]+', expr):
+            raise ValueError(f"Недопустимые символы в выражении: {tok}")
+        val = eval(expr)
+        return int(val) & 0xFF
+    except Exception as e:
+        raise ValueError(f"Не удалось вычислить выражение '{tok}': {e}")
 
 def assemble(src: str):
     # 1. Очистка от комментариев и пустых строк
@@ -68,9 +85,15 @@ def assemble(src: str):
                 rs = parse_reg(p[1])
                 rt = parse_reg(p[2])
                 out.append(encode_r(OPCODES[mn], 0, rs, rt))
+            # elif mn in I_OPS:
+            #     rd  = parse_reg(p[1])
+            #     imm = parse_val(p[2], labels)
+            #     out.append(encode_i(OPCODES[mn], rd, imm))
             elif mn in I_OPS:
                 rd  = parse_reg(p[1])
-                imm = parse_val(p[2], labels)
+                # Собираем всё после rd как одно выражение (поддержка пробелов в выражениях)
+                imm_str = ''.join(p[2:])
+                imm = parse_val(imm_str, labels)
                 out.append(encode_i(OPCODES[mn], rd, imm))
             elif mn in J_OPS:
                 imm = parse_val(p[1], labels)
