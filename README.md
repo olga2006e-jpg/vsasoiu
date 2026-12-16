@@ -133,3 +133,21 @@ python run_gui.py
 
 Управление: w/a/s/d или стрелки, q/Esc — выход.
 Hardware Acceleration: кастомная инструкция RAND_GEN (OpCode 0x11) — аппаратный LFSR-генератор псевдослучайных чисел в alu.v. Используется для размещения яблока за 1 такт.
+
+
+
+повтор по запуску:
+запуск на 3:
+python asm\assembler.py asm\shift.asm build\shift.hex
+iverilog -o build\sim_shift.vvp -s tb_shift rtl\alu.v rtl\control_unit.v rtl\memory.v rtl\mmio.v rtl\pc_reg.v rtl\reg_file.v rtl\soc_top.v tb\tb_shift.v
+vvp build\sim_shift.vvp
+
+
+таймер реакции/запуск на 4:
+python asm\assembler.py asm\reaction.asm build\reaction.hex
+iverilog -o build\sim_reaction.vvp -s tb_reaction rtl\*.v tb\tb_reaction.v
+vvp build\sim_reaction.vvp
+
+
+змейка запуск на 5:
+python run_gui.py
