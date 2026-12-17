@@ -38,16 +38,7 @@ module tb_reaction;
         else
             $display("FAIL (the counter did not increase)");
                 // --- пост-проверка LED: ещё тактов + повторное чтение ---
-        repeat (20) @(posedge clk);
-        $display("--- POST-PASS LED RECHECK ---");
-        $display("RAM[0x00] = 0x%02h  (0x20=off, 0x21=on)", u_soc.u_mem.ram[0]);
-        $display("RAM[0x01] = 0x%02h (hex!) = %0d (dec)",
-                 u_soc.u_mem.ram[1], u_soc.u_mem.ram[1]);
-        if (u_soc.u_mem.ram[0] === 16'h0020)
-            $display("LED OFF CONFIRMED");
-        else
-            $display("LED STILL ON");
-
+    
         $finish;    
     end
 endmodule

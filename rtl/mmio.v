@@ -44,6 +44,7 @@ module mmio (
             if (!we && (addr == 16'h00F0)) begin
                 latched_key_ready <= 1'b0;
             end
+            
             vid_we <= 1'b0;
             if (we && is_video) begin
                 vram[addr[7:0]] <= wdata[7:0];
