@@ -1,0 +1,13 @@
+read_verilog rtl/alu.v
+read_verilog rtl/reg_file.v
+read_verilog rtl/control_unit.v
+read_verilog rtl/pc_reg.v
+read_verilog rtl/memory.v
+read_verilog rtl/mmio.v
+read_verilog rtl/soc_top.v
+
+hierarchy -top soc_top
+
+synth_ice40 -top soc_top -json synth_out.json
+
+stat

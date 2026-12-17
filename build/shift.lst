@@ -1,0 +1,35 @@
+Адрес | Маш. код | Исходный код на ассемблере
+-------------------------------------------------------
+      |          | ; Cyclic right shift of array by K positions (task 20)
+      |          | ; Source data preloaded into RAM by $readmemb in tb_shift.v:
+      |          | ;   RAM[0x00..0x04] = [1,2,3,4,5], RAM[0x0F] = K = 2
+      |          | ; Answer is written back into the same RAM[0x00..0x04]
+      |          | 
+0000  |          | start:
+0000  |   110f   |     LOAD  R1, 0x0F        ; R1 = K (from RAM)
+0001  |   0f04   |     LDI   R7, 0x04        ; R7 = last index (N-1)
+0002  |   0c01   |     LDI   R4, 1           ; R4 = const 1
+      |          | 
+0003  |          | outer:
+0003  |   7912   |     BEQ   R1, R0, done    ; K == 0 -> finish
+0004  |   3507   |     ADD   R5, R0, R7      ; R5 = last
+0005  |   23a0   |     LOAD_IND R5, R3       ; R3 = RAM[last]  (tmp)
+0006  |   3207   |     ADD   R2, R0, R7      ; R2 = i = last
+      |          | 
+0007  |          | inner:
+0007  |   7a0e   |     BEQ   R2, R0, place   ; i == 0 -> write tmp to RAM[0]
+0008  |   3d44   |     SUB   R5, R2, R4      ; R5 = i-1
+0009  |   26a0   |     LOAD_IND R5, R6       ; R6 = RAM[i-1]
+000A  |   3502   |     ADD   R5, R0, R2      ; R5 = i
+000B  |   28a6   |     STORE_IND R5, R6      ; RAM[i] = RAM[i-1]
+000C  |   3a44   |     SUB   R2, R2, R4      ; i = i - 1
+000D  |   7007   |     JMP   inner
+      |          | 
+000E  |          | place:
+000E  |   0d00   |     LDI   R5, 0
+000F  |   28a3   |     STORE_IND R5, R3      ; RAM[0] = tmp
+0010  |   3924   |     SUB   R1, R1, R4      ; K = K - 1
+0011  |   7003   |     JMP   outer
+      |          | 
+0012  |          | done:
+0012  |   f800   |     HALT

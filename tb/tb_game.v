@@ -100,6 +100,8 @@ integer c, first;
 reg [7:0] cur_key;
 
 initial begin
+    $dumpfile("build/game.vcd");     // ← ВСТАВИТЬ
+    $dumpvars(0, tb_game);           // ← ВСТАВИТЬ
     fd = 32'h8000_0000;      // stdin
     cur_key = 8'h64;         // 'd' — начальное направление (вправо)
     rst = 1; #200; rst = 0;
